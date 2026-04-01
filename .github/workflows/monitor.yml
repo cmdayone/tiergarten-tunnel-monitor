@@ -18,6 +18,7 @@ jobs:
         with:
           persist-credentials: true
           fetch-depth: 0
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
