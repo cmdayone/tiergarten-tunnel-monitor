@@ -45,17 +45,17 @@ OEFFNUNG_KW = [
 
 CATEGORY_CONFIG = {
     "SPERRUNG_AKTIV": {
-        "title": "[GESPERRT] Tiergartentunnel",
+        "title": "[CLOSED] Tiergartentunnel B96",
         "priority": "high",
         "tags": "construction,car",
     },
     "SPERRUNG_GEPLANT": {
-        "title": "[GEPLANT] Sperrung angekündigt",
+        "title": "[PLANNED] B96 Closure Announced",
         "priority": "default",
         "tags": "warning,car",
     },
     "ÖFFNUNG": {
-        "title": "[OFFEN] Tiergartentunnel wieder frei",
+        "title": "[OPEN] Tiergartentunnel B96",
         "priority": "default",
         "tags": "white_check_mark,car",
     },
