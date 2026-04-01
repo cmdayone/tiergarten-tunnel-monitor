@@ -37,10 +37,10 @@ SPERRUNG_AKTIV_KW = [
     "gesperrt seit", "seit", "uhr gesperrt",
 ]
 SPERRUNG_GEPLANT_KW = [
-    "geplant", "wird gesperrt", "angekündigt", "ab",
+    "geplant", "wird gesperrt", "angekuendigt", "ab",
 ]
 OEFFNUNG_KW = [
-    "freigegeben", "wieder frei", "geöffnet", "aufgehoben",
+    "freigegeben", "wieder frei", "geoffnet", "aufgehoben",
 ]
 
 CATEGORY_CONFIG = {
@@ -54,7 +54,7 @@ CATEGORY_CONFIG = {
         "priority": "default",
         "tags": "warning,car",
     },
-    "ÖFFNUNG": {
+    "OEFFNUNG": {
         "title": "[OPEN] Tiergartentunnel B96",
         "priority": "default",
         "tags": "white_check_mark,car",
@@ -65,7 +65,7 @@ CATEGORY_CONFIG = {
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def load_state() -> dict:
+def load_state():
     """Load last_seen.json or return a fresh state dict."""
     if STATE_FILE.exists():
         try:
@@ -76,7 +76,7 @@ def load_state() -> dict:
     return {"last_post_id": None}
 
 
-def save_state(state: dict) -> None:
+def save_state(state):
     """Write state back to last_seen.json."""
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
@@ -84,7 +84,7 @@ def save_state(state: dict) -> None:
     print(f"State saved: last_post_id = {state.get('last_post_id')}")
 
 
-def fetch_feed() -> list:
+def fetch_feed():
     """Fetch the latest posts from the Bluesky public API."""
     params = {
         "actor": ACTOR,
@@ -97,19 +97,18 @@ def fetch_feed() -> list:
     return data.get("feed", [])
 
 
-def is_tunnel_related(text_lower: str) -> bool:
+def is_tunnel_related(text_lower):
     """Check whether the post mentions the Tiergartentunnel."""
     return any(kw in text_lower for kw in TUNNEL_KEYWORDS)
 
 
-def classify(text_lower: str):
+def classify(text_lower):
     """
     Classify a tunnel-related post into one of three categories.
     Returns None if no category matches.
-    Priority: ÖFFNUNG > SPERRUNG_AKTIV > SPERRUNG_GEPLANT
     """
     if any(kw in text_lower for kw in OEFFNUNG_KW):
-        return "ÖFFNUNG"
+        return "OEFFNUNG"
     if any(kw in text_lower for kw in SPERRUNG_AKTIV_KW):
         return "SPERRUNG_AKTIV"
     if any(kw in text_lower for kw in SPERRUNG_GEPLANT_KW):
@@ -117,7 +116,7 @@ def classify(text_lower: str):
     return None
 
 
-def send_notification(category: str, post_text: str) -> None:
+def send_notification(category, post_text):
     """Send a push notification via ntfy.sh."""
     cfg = CATEGORY_CONFIG[category]
     try:
@@ -137,7 +136,7 @@ def send_notification(category: str, post_text: str) -> None:
         print(f"  -> ntfy.sh error: {exc}")
 
 
-def git_commit_and_push() -> None:
+def git_commit_and_push():
     """Commit and push last_seen.json if it changed."""
     repo_dir = str(STATE_FILE.parent)
     env = {
@@ -168,7 +167,7 @@ def git_commit_and_push() -> None:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-def main() -> None:
+def main():
     print("=" * 60)
     print("Tiergartentunnel Monitor - starting run")
     print("=" * 60)
