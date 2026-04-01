@@ -45,17 +45,17 @@ OEFFNUNG_KW = [
 
 CATEGORY_CONFIG = {
     "SPERRUNG_AKTIV": {
-        "title": "\U0001f6a7 Tiergartentunnel gesperrt",
+        "title": "[GESPERRT] Tiergartentunnel",
         "priority": "high",
         "tags": "construction,car",
     },
     "SPERRUNG_GEPLANT": {
-        "title": "\u26a0\ufe0f Sperrung angekündigt",
+        "title": "[GEPLANT] Sperrung angekündigt",
         "priority": "default",
         "tags": "warning,car",
     },
     "ÖFFNUNG": {
-        "title": "\u2705 Tiergartentunnel wieder frei",
+        "title": "[OFFEN] Tiergartentunnel wieder frei",
         "priority": "default",
         "tags": "white_check_mark,car",
     },
@@ -121,19 +121,19 @@ def send_notification(category: str, post_text: str) -> None:
     """Send a push notification via ntfy.sh."""
     cfg = CATEGORY_CONFIG[category]
     try:
+        headers = {
+            "Title": cfg["title"],
+            "Priority": cfg["priority"],
+            "Tags": cfg["tags"],
+        }
         resp = requests.post(
             NTFY_URL,
             data=post_text.encode("utf-8"),
-            headers={
-                "Title": cfg["title"],
-                "Priority": cfg["priority"],
-                "Tags": cfg["tags"],
-                "Content-Type": "text/plain; charset=utf-8",
-            },
+            headers=headers,
             timeout=10,
         )
         print(f"  -> ntfy.sh response: {resp.status_code}")
-    except requests.RequestException as exc:
+    except (requests.RequestException, UnicodeEncodeError) as exc:
         print(f"  -> ntfy.sh error: {exc}")
 
 
