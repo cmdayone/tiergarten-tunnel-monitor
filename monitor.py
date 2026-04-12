@@ -14,7 +14,7 @@ FEED_FILTER = "posts_no_replies"
 NTFY_URL = "https://ntfy.sh/tiergartentunnel-berlin"
 STATE_FILE = Path(__file__).resolve().parent / "last_seen.json"
 
-TUNNEL_KEYWORDS = ["tiergartentunnel", "b96", "tunnel"]
+TUNNEL_KEYWORDS = ["tiergartentunnel", "b96"]
 SPERRUNG_AKTIV_KW = ["gesperrt", "sperrung", "vollsperrung"]
 SPERRUNG_GEPLANT_KW = ["geplant", "wird gesperrt"]
 OEFFNUNG_KW = ["freigegeben", "wieder frei", "geoffnet"]
