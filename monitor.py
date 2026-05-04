@@ -15,24 +15,9 @@ NTFY_URL = "https://ntfy.sh/tiergartentunnel-berlin"
 STATE_FILE = Path(__file__).resolve().parent / "last_seen.json"
 
 TUNNEL_KEYWORDS = ["tiergartentunnel"]
-SPERRUNG_AKTIV_KW = ["gesperrt", "sperrung", "vollsperrung"]
-SPERRUNG_GEPLANT_KW = ["geplant", "wird gesperrt"]
-OEFFNUNG_KW = ["freigegeben", "wieder frei", "geoffnet"]
 
-CATEGORY_CONFIG = {
-    "SPERRUNG_AKTIV": {
-        "title": "[CLOSED] Tiergartentunnel B96",
-        "priority": "high",
-    },
-    "SPERRUNG_GEPLANT": {
-        "title": "[PLANNED] B96 Closure",
-        "priority": "default",
-    },
-    "OEFFNUNG": {
-        "title": "[OPEN] Tiergartentunnel B96",
-        "priority": "default",
-    },
-}
+NTFY_TITLE = "Tiergartentunnel B96"
+NTFY_PRIORITY = "high"
 
 def load_state():
     if STATE_FILE.exists():
@@ -61,24 +46,14 @@ def fetch_feed():
 def is_tunnel_related(text_lower):
     return any(kw in text_lower for kw in TUNNEL_KEYWORDS)
 
-def classify(text_lower):
-    if any(kw in text_lower for kw in OEFFNUNG_KW):
-        return "OEFFNUNG"
-    if any(kw in text_lower for kw in SPERRUNG_AKTIV_KW):
-        return "SPERRUNG_AKTIV"
-    if any(kw in text_lower for kw in SPERRUNG_GEPLANT_KW):
-        return "SPERRUNG_GEPLANT"
-    return None
-
-def send_notification(category, post_text):
-    cfg = CATEGORY_CONFIG[category]
+def send_notification(post_text):
     try:
         req = urllib.request.Request(
             NTFY_URL,
             data=post_text.encode("utf-8"),
             headers={
-                "Title": cfg["title"],
-                "Priority": cfg["priority"],
+                "Title": NTFY_TITLE,
+                "Priority": NTFY_PRIORITY,
                 "Content-Type": "text/plain",
             },
             method="POST"
@@ -143,14 +118,10 @@ def main():
         text_lower = p["text"].lower()
         if not is_tunnel_related(text_lower):
             continue
-        category = classify(text_lower)
-        if category is None:
-            print(f"  [INFO] Tunnel mention but no category: {p['text'][:80]}...")
-            continue
         matched += 1
-        print(f"\n  [{category}] {p['indexed_at']}")
+        print(f"\n  [MATCH] {p['indexed_at']}")
         print(f"  Text: {p['text'][:120]}...")
-        send_notification(category, p["text"])
+        send_notification(p["text"])
     print(f"\nSummary: {len(new_posts)} new posts checked, {matched} notifications sent.")
     state["last_post_id"] = newest_id
     save_state(state)
