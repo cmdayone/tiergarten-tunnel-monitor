@@ -9,12 +9,13 @@ from pathlib import Path
 
 ACTOR = "vizberlin.bsky.social"
 BSKY_API = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
-FEED_LIMIT = 20
+FEED_LIMIT = 100
 FEED_FILTER = "posts_no_replies"
-NTFY_URL = "https://ntfy.sh/tiergartentunnel-berlin"
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
 STATE_FILE = Path(__file__).resolve().parent / "last_seen.json"
 
-TUNNEL_KEYWORDS = ["tiergartentunnel"]
+TUNNEL_KEYWORDS = ["tiergartentunnel", "tiergarten spreebogen", "tunnel tiergarten"]
 
 NTFY_TITLE = "Tiergartentunnel B96"
 NTFY_PRIORITY = "high"
@@ -47,6 +48,9 @@ def is_tunnel_related(text_lower):
     return any(kw in text_lower for kw in TUNNEL_KEYWORDS)
 
 def send_notification(post_text):
+    if not NTFY_TOPIC:
+        print("  -> NTFY_TOPIC not set - skipping notification")
+        return
     try:
         req = urllib.request.Request(
             NTFY_URL,
