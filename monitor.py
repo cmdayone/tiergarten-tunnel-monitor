@@ -13,6 +13,7 @@ FEED_LIMIT = 100
 FEED_FILTER = "posts_no_replies"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
+NTFY_TOKEN = os.environ.get("NTFY_TOKEN", "").strip()
 STATE_FILE = Path(__file__).resolve().parent / "last_seen.json"
 
 TUNNEL_KEYWORDS = ["tiergartentunnel", "tiergarten spreebogen", "tunnel tiergarten"]
@@ -47,7 +48,7 @@ def fetch_feed():
 def is_tunnel_related(text_lower):
     return any(kw in text_lower for kw in TUNNEL_KEYWORDS)
 
-def send_notification(post_text):
+def send_notification(post_text, title=NTFY_TITLE):
     if not NTFY_TOPIC:
         print("  -> NTFY_TOPIC not set - skipping notification")
         return
@@ -55,17 +56,23 @@ def send_notification(post_text):
         req = urllib.request.Request(
             NTFY_URL,
             data=post_text.encode("utf-8"),
-            headers={
-                "Title": NTFY_TITLE,
-                "Priority": NTFY_PRIORITY,
-                "Content-Type": "text/plain",
-            },
+            headers=build_headers(title),
             method="POST"
         )
         with urllib.request.urlopen(req, timeout=10) as response:
             print(f"  -> ntfy.sh response: {response.status}")
     except Exception as exc:
         print(f"  -> ntfy.sh error: {exc}")
+
+def build_headers(title):
+    headers = {
+        "Title": title,
+        "Priority": NTFY_PRIORITY,
+        "Content-Type": "text/plain",
+    }
+    if NTFY_TOKEN:
+        headers["Authorization"] = f"Bearer {NTFY_TOKEN}"
+    return headers
 
 def git_commit_and_push():
     repo_dir = str(STATE_FILE.parent)
@@ -102,6 +109,14 @@ def main():
         record = post_obj.get("record", {})
         posts.append({"uri": post_obj.get("uri", ""), "indexed_at": post_obj.get("indexedAt", ""), "text": record.get("text", "")})
     newest_id = posts[0]["uri"]
+    if os.environ.get("TEST_LATEST") == "true":
+        latest = next((p for p in posts if is_tunnel_related(p["text"].lower())), None)
+        if latest:
+            print(f"[TEST] Sending latest tunnel post from {latest['indexed_at']}")
+            send_notification(latest["text"], title=f"{NTFY_TITLE} (Test)")
+        else:
+            print("[TEST] No tunnel post in feed.")
+        return
     posts.reverse()
     if last_id is not None:
         new_posts = []
