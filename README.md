@@ -22,7 +22,7 @@ gh repo create tiergarten-tunnel-monitor --private --source=. --push
 ### 2. GitHub Secret setzen
 
 ```bash
-gh secret set NTFY_TOPIC --body "tiergarten-b96-vizberlin-cm2024"
+gh secret set NTFY_TOPIC --body "<dein-zufaelliges-topic>"
 ```
 
 (Oder ueber GitHub UI: Settings > Secrets and variables > Actions > New repository secret)
@@ -30,15 +30,14 @@ gh secret set NTFY_TOPIC --body "tiergarten-b96-vizberlin-cm2024"
 ### 3. Fertig
 
 Der Workflow laeuft automatisch:
-- **Mo-Fr**: alle 60 Minuten, 07:00-00:00 Uhr (MESZ)
-- **Sa-So**: alle 2 Stunden, 09:00-22:00 Uhr (MESZ)
+- Alle 15 Minuten (Minute 7, 22, 37, 52), rund um die Uhr
 - **Manuell**: ueber "Run workflow" im Actions-Tab
 
 ### 4. ntfy.sh Benachrichtigungen empfangen
 
 Installiere die [ntfy App](https://ntfy.sh) und abonniere das Topic:
 ```
-tiergarten-b96-vizberlin-cm2024
+<dein-zufaelliges-topic>
 ```
 
 ## Lokal testen
