@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      test_latest:
+        description: "Letzte Tunnel-Meldung testweise senden"
+        type: boolean
+        default: false
 
 concurrency:
   group: tunnel-monitor
@@ -34,4 +39,6 @@ jobs:
       - name: Run tunnel monitor
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          TEST_LATEST: ${{ inputs.test_latest }}
         run: python3 monitor.py
